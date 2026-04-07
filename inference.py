@@ -145,7 +145,7 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
     obs = reset_result.observation if hasattr(reset_result, 'observation') else reset_result
     obs_goal = obs.get("goal", "") if isinstance(obs, dict) else getattr(obs, "goal", "")
 
-    print(f"START episode for task: {task_id}")
+    print(f"[START] episode for task: {task_id}")
     print(f"Goal: {obs_goal[:120]}...\n")
 
     history = []
@@ -191,7 +191,7 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
         # Give answer to Environment
         action = parse_action(response_text)
 
-        print(f"STEP {step} | Action: {action.action_type} {action.target} - Params: {action.parameters}")
+        print(f"[STEP] {step} | Action: {action.action_type} {action.target} - Params: {action.parameters}")
         
         result = env.step(action)
         obs = result.observation
@@ -226,7 +226,8 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
             grade = grade_episode(task_id, trajectory, env_state)
             final_score = grade.total_score
 
-            print(f"END episode for task: {task_id}. Final Score: {final_score:.3f}")
+            # Hackathon Required Format:
+            print(f"[END] episode for task: {task_id}. Final Score: {final_score:.3f}")
             print(f"  Grade breakdown:")
             for detail in grade.details:
                 print(f"    {detail}")
