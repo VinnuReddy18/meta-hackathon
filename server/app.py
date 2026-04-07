@@ -26,6 +26,15 @@ app = create_app(
     env_name="incident_triage_env",
 )
 
+@app.get("/")
+def root():
+    return {
+        "status": "online", 
+        "project": "Incident Response Triage", 
+        "message": "Environment is running perfectly! Connect your OpenEnv agent via WebSocket."
+    }
+
+
 
 def main():
     """Entry point for direct execution."""
