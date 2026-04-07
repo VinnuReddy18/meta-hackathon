@@ -1,3 +1,11 @@
+---
+title: Incident Triage Env
+emoji: 🚨
+colorFrom: blue
+colorTo: red
+sdk: docker
+app_port: 7860
+---
 # 🚨 Incident Response Triage Environment
 
 An **OpenEnv-compliant** AI training environment that simulates real-world on-call incident response and triage. Built for the Meta AI Hackathon.
