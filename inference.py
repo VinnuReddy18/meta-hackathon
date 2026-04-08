@@ -145,8 +145,8 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
     obs = reset_result.observation if hasattr(reset_result, 'observation') else reset_result
     obs_goal = obs.get("goal", "") if isinstance(obs, dict) else getattr(obs, "goal", "")
 
-    print(f"[START] episode for task: {task_id}")
-    print(f"Goal: {obs_goal[:120]}...\n")
+    print(f"[START] task={task_id}", flush=True)
+    print(f"Goal: {obs_goal[:120]}...\n", flush=True)
 
     history = []
     trajectory = []  # Track actions for client-side grading
@@ -191,7 +191,7 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
         # Give answer to Environment
         action = parse_action(response_text)
 
-        print(f"[STEP] {step} | Action: {action.action_type} {action.target} - Params: {action.parameters}")
+        print(f"Attempting action: {action.action_type} {action.target}", flush=True)
         
         result = env.step(action)
         obs = result.observation
@@ -217,7 +217,7 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
             "reward": reward,
         })
         history.append(f"Step {step}: {action.action_type} {action.target} -> reward: {reward:.2f}. Result: {feedback}")
-        print(f"    Reward: {reward:+.3f} | Total: {total_reward:+.3f} | Done: {done}")
+        print(f"[STEP] step={step} reward={reward}", flush=True)
 
         if done or step == MAX_STEPS:
             # Compute grade CLIENT-SIDE (metadata is stripped by OpenEnv during serialization)
@@ -227,8 +227,8 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
             final_score = grade.total_score
 
             # Hackathon Required Format:
-            print(f"[END] episode for task: {task_id}. Final Score: {final_score:.3f}")
-            print(f"  Grade breakdown:")
+            print(f"[END] task={task_id} score={final_score:.3f} steps={step}", flush=True)
+            print(f"  Grade breakdown:", flush=True)
             for detail in grade.details:
                 print(f"    {detail}")
             steps_taken = step
