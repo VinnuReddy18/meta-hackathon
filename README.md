@@ -238,6 +238,7 @@ incident-triage-env/
 ├── models.py              # Action/Observation/State models
 ├── scenarios.py           # 3 incident scenarios
 ├── reward.py              # Per-step reward function
+├── uv.lock                # Dependency lockfile
 ├── tasks.py               # Task definitions + graders
 ├── client.py              # EnvClient implementation
 ├── __init__.py            # Package exports
