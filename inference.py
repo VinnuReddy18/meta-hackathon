@@ -37,8 +37,8 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 # Optional - if you use from_docker_image():
 LOCAL_IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME")
 
-# Environment server URL 
-ENV_SERVER_URL = os.getenv("ENV_SERVER_URL", "http://localhost:8000")
+# Environment server URL (default to 7860 matching our Dockerfile)
+ENV_SERVER_URL = os.getenv("ENV_SERVER_URL", "http://localhost:7860")
 
 MAX_STEPS = 20
 TEMPERATURE = 0.3
@@ -137,9 +137,17 @@ def parse_action(response_text: str) -> IncidentAction:
 # ──────────────────────────────────────────────────────────────
 
 def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
-    # 1. Start the game (Reset)
-    # reset() returns a StepResult, extract the observation dict from it
-    reset_result = env.reset(task_id=task_id)
+    # 1. Start the game (Reset) with retries for slow container boot
+    reset_result = None
+    for attempt in range(10):
+        try:
+            reset_result = env.reset(task_id=task_id)
+            break
+        except Exception as e:
+            if attempt == 9:
+                print(f"Failed to connect to environment after 10 attempts: {e}")
+                return {"task_id": task_id, "score": 0.0, "reward": 0.0, "steps": 0}
+            time.sleep(2)
     obs = reset_result.observation if hasattr(reset_result, 'observation') else reset_result
     obs_goal = obs.get("goal", "") if isinstance(obs, dict) else getattr(obs, "goal", "")
 
