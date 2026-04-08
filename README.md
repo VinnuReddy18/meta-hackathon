@@ -28,7 +28,7 @@ uvicorn server.app:app --host 0.0.0.0 --port 8000
 # In another terminal, run inference
 export OPENAI_API_KEY="your-key"
 export API_BASE_URL="https://api.openai.com/v1"
-export MODEL_NAME="gpt-4o-mini"
+export MODEL_NAME="gpt-4o"
 python inference.py
 ```
 
@@ -44,7 +44,7 @@ ENV_SERVER_URL=http://localhost:7860 python inference.py
 
 ### Hugging Face Space
 
-The environment is deployed at: `https://huggingface.co/spaces/YOUR_USERNAME/incident-triage-env`
+The environment is deployed at: [https://huggingface.co/spaces/vinayreddy29/incident-triage-env](https://huggingface.co/spaces/vinayreddy29/incident-triage-env)
 
 ---
 
@@ -75,7 +75,6 @@ The agent must diagnose the root cause, take remediation actions, communicate st
 ### Action Model (Pydantic)
 
 ```python
-@dataclass
 class IncidentAction(Action):
     action_type: str = "diagnose"   # diagnose|remediate|escalate|communicate|acknowledge|resolve
     target: str = ""                # service name, team name, or alert ID
@@ -87,7 +86,6 @@ class IncidentAction(Action):
 ## Observation Space
 
 ```python
-@dataclass
 class IncidentObservation(Observation):
     goal: str                       # Task objective
     alerts: list[dict]              # Active alerts
@@ -180,11 +178,11 @@ Each task has a deterministic grader that produces a score from **0.0 to 1.0**:
 
 | Task | Difficulty | Baseline Score | Steps Used |
 |------|-----------|---------------|------------|
-| easy_bad_deploy | Easy | ~0.85 | 5-9 |
-| medium_db_pool | Medium | ~0.75 | 8-15 |
-| hard_cascade | Hard | ~0.80 | 10-16 |
+| easy_bad_deploy | Easy | 0.920 | 9 |
+| medium_db_pool | Medium | 0.895 | 9 |
+| hard_cascade | Hard | 0.890 | 9 |
 
-*Baseline: gpt-4o-mini, temperature=0.3*
+*Baseline: gpt-4o, temperature=0.3*
 
 ---
 
