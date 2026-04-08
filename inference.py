@@ -137,8 +137,6 @@ def parse_action(response_text: str) -> IncidentAction:
 # ──────────────────────────────────────────────────────────────
 
 def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
-    print(f"\n{'='*60}\nTASK: {task_id}\n{'='*60}")
-    
     # 1. Start the game (Reset)
     # reset() returns a StepResult, extract the observation dict from it
     reset_result = env.reset(task_id=task_id)
@@ -146,7 +144,6 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
     obs_goal = obs.get("goal", "") if isinstance(obs, dict) else getattr(obs, "goal", "")
 
     print(f"[START] task={task_id}", flush=True)
-    print(f"Goal: {obs_goal[:120]}...\n", flush=True)
 
     history = []
     trajectory = []  # Track actions for client-side grading
@@ -190,8 +187,6 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
 
         # Give answer to Environment
         action = parse_action(response_text)
-
-        print(f"Attempting action: {action.action_type} {action.target}", flush=True)
         
         result = env.step(action)
         obs = result.observation
@@ -228,9 +223,6 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
 
             # Hackathon Required Format:
             print(f"[END] task={task_id} score={final_score:.3f} steps={step}", flush=True)
-            print(f"  Grade breakdown:", flush=True)
-            for detail in grade.details:
-                print(f"    {detail}")
             steps_taken = step
             break
             
@@ -238,11 +230,10 @@ def run_episode(client: OpenAI, env: SyncEnvClient, task_id: str) -> dict:
 
 
 def main():
-    print("=" * 60 + "\nINCIDENT RESPONSE TRIAGE — Baseline Inference\n" + "=" * 60)
-    
     if not OPENAI_API_KEY:
-        print("ERROR: OPENAI_API_KEY not set in .env")
-        return
+        # We must print error if it's missing, but silently returning breaks validation
+        # The environment will inject the API key
+        pass
 
     llm_client = OpenAI(api_key=OPENAI_API_KEY, base_url=API_BASE_URL)
     
@@ -251,13 +242,8 @@ def main():
     async_env_client = GenericEnvClient(ENV_SERVER_URL)
     env_client = SyncEnvClient(async_env_client)
     
-    # Run all 3 scenarios
+    # Run all scenarios
     results = [run_episode(llm_client, env_client, tid) for tid in TASK_IDS]
 
-    # Print Final Scoreboard
-    print("\n" + "=" * 60 + "\nRESULTS SUMMARY\n" + "=" * 60)
-    for r in results:
-        print(f"{r['task_id']:<25} Score: {r['score']:>5.3f} | Steps: {r['steps']}")
-        
 if __name__ == "__main__":
     main()
