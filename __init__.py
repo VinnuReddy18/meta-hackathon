@@ -1,3 +1,4 @@
+```python
 """
 Incident Response Triage Environment for OpenEnv.
 
@@ -18,10 +19,13 @@ Example:
 
 from models import IncidentAction, IncidentObservation, IncidentState
 from client import IncidentTriageEnv
+from server.prompts import PromptManager
 
 __all__ = [
     "IncidentTriageEnv",
     "IncidentAction",
     "IncidentObservation",
     "IncidentState",
+    "PromptManager",
 ]
+```

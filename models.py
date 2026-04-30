@@ -1,3 +1,4 @@
+```python
 """
 Incident Response Triage Environment - Data Models.
 
@@ -15,6 +16,7 @@ from typing import Any, Optional
 from pydantic import Field
 
 from openenv.core.env_server.types import Action, Observation, State
+from .prompts import PromptManager  # Corrected import path
 
 
 # ──────────────────────────────────────────────────────────────
@@ -110,6 +112,16 @@ class IncidentAction(Action):
     target: str = ""
     parameters: dict = Field(default_factory=dict)
 
+    def generate_prompt(self) -> str:
+        """
+        Generates a prompt for the action using the PromptManager.
+
+        Returns:
+            A formatted prompt string for the action.
+        """
+        prompt_manager = PromptManager()
+        return prompt_manager.get_prompt(self.action_type, service=self.target)
+
 
 class IncidentObservation(Observation):
     """
@@ -155,3 +167,4 @@ class IncidentState(State):
     is_resolved: bool = False
     root_cause_identified: bool = False
     total_reward: float = 0.0
+```
